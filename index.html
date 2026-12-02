@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scaling Laws for End-to-End LeVJEPA Pretraining: Compute- and Data-Efficient Representation Learning</title>
+<meta name="description" content="We pretrain encoders of six sizes, ranging from 5.5 million to 1.01 billion parameters, on approximately 170,000 hours of video data.">
+<meta property="og:title" content="Scaling Laws for End-to-End LeVJEPA Pretraining: Compute- and Data-Efficient Representation Learning">
+<meta property="og:description" content="We pretrain encoders of six sizes, ranging from 5.5 million to 1.01 billion parameters, on approximately 170,000 hours of video data.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="static/figures/fig3_scaling.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c1917'/%3E%3Cpath d='M7 9 L7 24 L25 24' stroke='white' stroke-width='2.4' fill='none'/%3E%3Cpath d='M9 11 Q14 21 24 21' stroke='white' stroke-width='2.4' fill='none'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="static/css/style.css">
+<link rel="stylesheet" href="static/css/pca.css">
+<script defer src="static/js/site.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script defer src="static/js/pca-data.js"></script>
+<script defer src="static/js/pca.js"></script>
+</head>
+<body>
+<article class="article" lang="en">
+
+  <header class="masthead full">
+    <h1>Scaling Laws for End-to-End LeVJEPA Pretraining:<br> Compute- and Data-Efficient Representation Learning</h1>
+
+    <div class="credits">
+      <div class="authors">
+        <div class="line">
+          <span class="a">Andy Zeyi Liu<sup>1,*</sup></span>
+          <span class="a">Haoran Sun<sup>1,*</sup></span>
+          <span class="a">Yagiz Devre<sup>1</sup></span>
+          <span class="a">Lukas Kuhn<sup>2</sup></span>
+          <span class="a">Michael Li<sup>1</sup></span>
+        </div>
+        <div class="line">
+          <span class="a">Lucas Maes<sup>3</sup></span>
+          <span class="a">Lucas Baker<sup>4</sup></span>
+          <span class="a">Randall Balestriero<sup>5,&dagger;</sup></span>
+          <span class="a">John Sous<sup>1,&dagger;,&Dagger;</sup></span>
+        </div>
+      </div>
+      <div class="affil">
+        <div class="line">
+          <span><sup>1</sup>Yale University.</span>
+          <span><sup>2</sup>German Cancer Research Center &amp; German Cancer Consortium.</span>
+          <span><sup>3</sup>Mila &amp; Université de Montréal.</span>
+        </div>
+        <div class="line">
+          <span><sup>4</sup>Jump Trading.</span>
+          <span><sup>5</sup>Brown University &amp; Advanced Machine Intelligence (AMI Labs).</span>
+        </div>
+      </div>
+      <p class="contrib"><sup>*</sup>Equal contribution. &nbsp; <sup>&dagger;</sup>Equal advising. &nbsp; <sup>&Dagger;</sup>Corresponding author: john.sous@yale.edu.</p>
+
+      <div class="links">
+        <!-- TODO: set the arXiv link once the paper is posted. -->
+        <a class="btn btn-paper" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+          arXiv
+        </a>
+        <a class="btn btn-paper" href="https://github.com/sous-group/lejepa-scaling" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.54-3.88-1.54-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.8 1.18 1.83 1.18 3.08 0 4.41-2.68 5.38-5.24 5.67.41.35.78 1.05.78 2.12v3.14c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>
+          Training
+        </a>
+        <a class="btn btn-paper" href="https://github.com/sous-group/lejepa-scaling-data" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.54-3.88-1.54-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.8 1.18 1.83 1.18 3.08 0 4.41-2.68 5.38-5.24 5.67.41.35.78 1.05.78 2.12v3.14c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>
+          Data
+        </a>
+        <a class="btn btn-paper" href="https://huggingface.co/sous-group/lejepa-scaling" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.025 1.13c-5.77 0-10.449 4.647-10.449 10.378 0 1.112.178 2.181.503 3.185.064-.222.203-.444.416-.577a.96.96 0 0 1 .524-.15c.293 0 .584.124.84.284.278.173.48.408.71.694.226.282.458.611.684.951v-.014c.017-.324.106-.622.264-.874s.403-.487.762-.543c.3-.047.596.06.787.203s.31.313.4.467c.15.257.212.468.233.542.01.026.653 1.552 1.657 2.54.616.605 1.01 1.223 1.082 1.912.055.537-.096 1.059-.38 1.572.637.121 1.294.187 1.967.187.657 0 1.298-.063 1.921-.178-.287-.517-.44-1.041-.384-1.581.07-.69.465-1.307 1.081-1.913 1.004-.987 1.647-2.513 1.657-2.539.021-.074.083-.285.233-.542.09-.154.208-.323.4-.467a1.08 1.08 0 0 1 .787-.203c.359.056.604.29.762.543s.247.55.265.874v.015c.225-.34.457-.67.683-.952.23-.286.432-.52.71-.694.257-.16.547-.284.84-.285a.97.97 0 0 1 .524.151c.228.143.373.388.43.625l.006.04a10.3 10.3 0 0 0 .534-3.273c0-5.731-4.678-10.378-10.449-10.378M8.327 6.583a1.5 1.5 0 0 1 .713.174 1.487 1.487 0 0 1 .617 2.013c-.183.343-.762-.214-1.102-.094-.38.134-.532.914-.917.71a1.487 1.487 0 0 1 .69-2.803m7.486 0a1.487 1.487 0 0 1 .689 2.803c-.385.204-.536-.576-.916-.71-.34-.12-.92.437-1.103.094a1.487 1.487 0 0 1 .617-2.013 1.5 1.5 0 0 1 .713-.174m-10.68 1.55a.96.96 0 1 1 0 1.921.96.96 0 0 1 0-1.92m13.838 0a.96.96 0 1 1 0 1.92.96.96 0 0 1 0-1.92M8.489 11.458c.588.01 1.965 1.157 3.572 1.164 1.607-.007 2.984-1.155 3.572-1.164.196-.003.305.12.305.454 0 .886-.424 2.328-1.563 3.202-.22-.756-1.396-1.366-1.63-1.32q-.011.001-.02.006l-.044.026-.01.008-.03.024q-.018.017-.035.036l-.032.04a1 1 0 0 0-.058.09l-.014.025q-.049.088-.11.19a1 1 0 0 1-.083.116 1.2 1.2 0 0 1-.173.18q-.035.029-.075.058a1.3 1.3 0 0 1-.251-.243 1 1 0 0 1-.076-.107c-.124-.193-.177-.363-.337-.444-.034-.016-.104-.008-.2.022q-.094.03-.216.087-.06.028-.125.063l-.13.074q-.067.04-.136.086a3 3 0 0 0-.135.096 3 3 0 0 0-.26.219 2 2 0 0 0-.12.121 2 2 0 0 0-.106.128l-.002.002a2 2 0 0 0-.09.132l-.001.001a1.2 1.2 0 0 0-.105.212q-.013.036-.024.073c-1.139-.875-1.563-2.317-1.563-3.203 0-.334.109-.457.305-.454m.836 10.354c.824-1.19.766-2.082-.365-3.194-1.13-1.112-1.789-2.738-1.789-2.738s-.246-.945-.806-.858-.97 1.499.202 2.362c1.173.864-.233 1.45-.685.64-.45-.812-1.683-2.896-2.322-3.295s-1.089-.175-.938.647 2.822 2.813 2.562 3.244-1.176-.506-1.176-.506-2.866-2.567-3.49-1.898.473 1.23 2.037 2.16c1.564.932 1.686 1.178 1.464 1.53s-3.675-2.511-4-1.297c-.323 1.214 3.524 1.567 3.287 2.405-.238.839-2.71-1.587-3.216-.642-.506.946 3.49 2.056 3.522 2.064 1.29.33 4.568 1.028 5.713-.624m5.349 0c-.824-1.19-.766-2.082.365-3.194 1.13-1.112 1.789-2.738 1.789-2.738s.246-.945.806-.858.97 1.499-.202 2.362c-1.173.864.233 1.45.685.64.451-.812 1.683-2.896 2.322-3.295s1.089-.175.938.647-2.822 2.813-2.562 3.244 1.176-.506 1.176-.506 2.866-2.567 3.49-1.898-.473 1.23-2.037 2.16c-1.564.932-1.686 1.178-1.464 1.53s3.675-2.511 4-1.297c.323 1.214-3.524 1.567-3.287 2.405.238.839 2.71-1.587 3.216-.642.506.946-3.49 2.056-3.522 2.064-1.29.33-4.568 1.028-5.713-.624"/></svg>
+          Models
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <figure class="full" id="figure3">
+    <a class="zoom" href="static/figures/fig3_scaling.webp" target="_blank" rel="noopener"><img src="static/figures/fig3_scaling.webp" width="1948" height="631" alt="Scaling laws for LeVJEPA."></a>
+    <figcaption><b>Scaling laws for LeVJEPA.</b> (a) Full-corpus test-loss and the compute-optimal test loss predicted by the scaling law. (b) Test loss from ViT-B and ViT-H data-subset runs and the data-limited prediction. (c) Full-corpus runs after subtracting the fitted loss floor and data term.</figcaption>
+  </figure>
+
+  <section class="abstract" id="abstract">
+    <h2>Abstract</h2>
+    <p>The Joint-Embedding Predictive Architecture (JEPA) is a new paradigm of machine learning that learns and predicts in representation space rather than input space, and has thus received wide interest due to its promise in vision and robotics. In this work, we study a video JEPA model, LeVJEPA, and derive its scaling laws for encoders of 5.5M&ndash;1.01B parameters pretrained on approximately 170,000 hours of video data. We establish an empirical data-constrained scaling law. We further show that the test loss correlates strongly with downstream performance on tasks across image recognition, video understanding, and robotic manipulation, indicating that the reduction in test loss predicted by our scaling law translates into improved capabilities. We also study the limit of fresh data by fitting a scaling law over one nominal pass, and make contact with scaling laws found in the prior literature. Both scaling laws show that LeVJEPA is data efficient, more so on fresh data, and that its compute-optimal allocation assigns a larger share of additional compute to model size than to data. On fresh data, the compute-optimal data size grows nearly as the square root of the model size, suggesting that training on fresh data at larger scales may be possible with aggressive scaling of model parameters.</p>
+  </section>
+
+  <h2 id="method">Model Architecture</h2>
+  <figure class="full" id="architecture">
+    <video class="diagram-video" controls loop muted playsinline preload="none"
+           width="1920" height="900" poster="static/video/levjepa-architecture-poster.webp"
+           aria-label="A video clip separates into 16 frames. Dropped patches fade before the architecture diagram shows how LeVJEPA encodes the retained tokens." aria-describedby="architecture-caption">
+      <source src="static/video/levjepa-architecture.mp4" type="video/mp4">
+      <a href="static/video/levjepa-architecture.mp4" target="_blank" rel="noopener">LeVJEPA pretraining architecture.</a>
+    </video>
+    <figcaption id="architecture-caption"><b><a href="static/figures/fig1_architecture.webp" target="_blank" rel="noopener">LeVJEPA pretraining architecture.</a></b> We construct one global view and six local views from each 16-frame clip, randomly drop 95% of the patch tokens in each view, and map the retained tokens to 256-dimensional embeddings using a shared ViT encoder and projector.</figcaption>
+  </figure>
+  <aside class="note" id="training-protocol">
+    <p><b>Training protocol.</b> We select the training hyperparameters on ViT-B and use the same settings across encoder sizes. We use a global batch of 1,024 clips and a SIGReg weight of 0.06. Muon updates two-dimensional parameter tensors, and AdamW updates the remaining parameters.</p>
+  </aside>
+
+  <h2 id="data">Data</h2>
+  <p>Our pretraining mixture data combines BVD-V-55M, PE Video, K710, and Something-Something v2, totaling approximately 170,000 hours. We sample datasets with fixed weights.</p>
+  <figure class="full" id="data-sampling">
+    <video class="diagram-video" controls loop muted playsinline preload="none"
+           width="1920" height="900" poster="static/video/levjepa_data_overview-poster.webp"
+           aria-label="An illustrative clip grid followed by video segmentation and clip sampling across passes." aria-describedby="data-sampling-caption">
+      <source src="static/video/levjepa_data_overview.mp4" type="video/mp4">
+      <a href="static/video/levjepa_data_overview.mp4" target="_blank" rel="noopener">Video preprocessing and sampling.</a>
+    </video>
+    <figcaption id="data-sampling-caption"><b><a href="static/figures/fig2_data_sampling.webp" target="_blank" rel="noopener">Video preprocessing and sampling.</a></b> The opening grid uses illustrative stock footage. We resample videos to 8 fps and divide them into 64-frame segments, retaining shorter final segments. Each pass visits the segments of a dataset in shuffled order. On each visit, we sample a 16-frame clip with a random starting frame.</figcaption>
+  </figure>
+
+  <h2 id="law">Scaling Law for Converged LeVJEPA</h2>
+  <p id="main-scaling-law">We train six encoder sizes on the full corpus and train ViT-B and ViT-H on subsets of varying size. We fit the test loss using checkpoints from the constant-learning-rate phase up to convergence. The resulting scaling law is</p>
+  <p class="eq" id="fitted-scaling">\[ \widehat{\ell}(N,D)
+      = 0.110 + 7.969\,N_{\mathrm{eff}}^{-0.264}
+              + 25.483\,D_{\mathrm{eff}}^{-0.326}. \]</p>
+  <p>The effective data size \(D_{\mathrm{eff}}\) discounts repeated visits to video segments. The effective model size \(N_{\mathrm{eff}}\) accounts for diminishing returns to additional parameters when the encoder is large relative to the number of distinct segments it has seen.</p>
+  <p><b>Out-of-sample validation.</b> We evaluate the fitted law on four ViT-L data-subset runs held out from the fit. Across all evaluated checkpoints, the mean absolute percentage error is 1.31%, and the largest error is 4.19%. At the converged checkpoints, the mean absolute percentage error is 1.16%.</p>
+
+  <h2 id="compute">Compute-Optimal Allocation</h2>
+  <p>At a fixed compute budget \(C\), we minimize the predicted test loss over encoder size to obtain the compute-optimal allocation.</p>
+  <figure class="full" id="compute-optimal">
+    <a class="zoom" href="static/figures/fig5_compute_optimal.webp" target="_blank" rel="noopener"><img src="static/figures/fig5_compute_optimal.webp" width="1954" height="692" loading="lazy" alt="Compute-optimal allocation on the full corpus."></a>
+    <figcaption><b>Compute-optimal allocation on the full corpus.</b> (a) Predicted test-loss contours and the compute-optimal frontier in blue. (b) IsoFLOP curves, with stars marking predicted minima and circles marking measurements. (c) Optimal clip draws versus optimal encoder size as compute increases.</figcaption>
+  </figure>
+  <p>At the end of the first pass over BVD, the slope of optimal clip draws against optimal encoder size decreases from 0.845 to 0.615. At this point every segment of the corpus has been visited, and each further draw revisits a previously seen segment and adds to \(D_{\mathrm{eff}}\) with an exponentially decreasing weight. Additional clip draws therefore yield a smaller reduction in the predicted loss, and the optimum allocates a larger share of additional compute to model size.</p>
+
+  <h2 id="downstream">Test Loss Tracks Downstream Performance Across Scale</h2>
+  <p>Lower pretraining test loss correlates with better downstream performance. Pearson’s \(r\) is \(-0.898\) for ImageNet-1K accuracy, \(-0.985\) for SSv2 accuracy, and \(-0.871\) for LIBERO success rate.</p>
+  <figure class="full">
+    <a class="zoom" href="static/figures/fig6_downstream_loss.webp" target="_blank" rel="noopener"><img src="static/figures/fig6_downstream_loss.webp" width="1921" height="628" loading="lazy" alt="Downstream performance improves with decreasing test loss."></a>
+    <figcaption>The ImageNet-1K and SSv2 panels compare cooled checkpoints along full-corpus runs. The LIBERO panel compares one final checkpoint per encoder.</figcaption>
+  </figure>
+  <p>Downstream performance generally improves with encoder size, with strong gains from ViT-S to ViT-L and smaller gains thereafter. Fine-tuning improves ImageNet-1K accuracy and LIBERO-Plus success rates across all five evaluated sizes, and standard LIBERO success rates at four of the five sizes.</p>
+  <figure class="full" id="downstream-size">
+    <a class="zoom" href="static/figures/fig7_downstream_size.webp" target="_blank" rel="noopener"><img src="static/figures/fig7_downstream_size.webp" width="1921" height="1201" loading="lazy" alt="Downstream performance generally improves with encoder size."></a>
+    <figcaption><b>Downstream performance versus encoder size.</b> Solid lines show results with frozen pretrained encoders. Dashed lines show results after supervised fine-tuning on ImageNet-1K or self-supervised robotics fine-tuning on LIBERO and LIBERO-Plus.</figcaption>
+  </figure>
+
+  <h2 id="fresh">Scaling Law for One Nominal Pass</h2>
+  <p>We define a <em>nominal pass</em> as training up to the end of the first pass over BVD-V-55M, the largest source in the mixture. We fit the nominal-pass scaling law using checkpoints from this interval. The fitted data exponent rises from 0.326 to 0.514, while the model exponent changes from 0.264 to 0.251.</p>
+  <h3 id="fresh-compute">Compute-Optimal Scaling on Fresh Data</h3>
+  <p>We use the nominal-pass fit to estimate compute-optimal scaling when fresh data are abundant. In this limit, a tenfold increase in compute corresponds to an encoder with <b>5.0 times as many parameters</b> trained on <b>2.2 times as many clips</b>. The optimal number of clip draws scales as \(T_\star\propto N_\star^{0.489}\), approximately the square root of encoder size.</p>
+  <figure class="full">
+    <a class="zoom" href="static/figures/fig8_fresh_data.webp" target="_blank" rel="noopener"><img src="static/figures/fig8_fresh_data.webp" width="1921" height="661" loading="lazy" alt="Compute-optimal allocation on fresh data."></a>
+    <figcaption><b>Compute-optimal scaling on fresh data.</b> We compare LeVJEPA, Chimera, and Chinchilla by normalizing each curve to its value at a reference compute budget.</figcaption>
+  </figure>
+  <div class="table-wrap" id="fresh-exponents">
+    <table class="exponents" aria-describedby="fresh-exponents-caption">
+      <thead><tr><th scope="col">Scaling law</th><th scope="col">\(\alpha\)</th><th scope="col">\(\beta\)</th><th scope="col">\(a\)</th><th scope="col">\(b\)</th><th scope="col">\(\gamma\)</th><th scope="col">\(\rho\)</th></tr></thead>
+      <tbody>
+        <tr class="ours"><td><b>LeVJEPA fresh-data law</b></td><td>0.251</td><td>0.514</td><td>0.699</td><td>0.342</td><td>0.176</td><td>0.489</td></tr>
+        <tr><td>Chimera</td><td>0.330</td><td>0.394</td><td>0.544</td><td>0.456</td><td>0.180</td><td>0.838</td></tr>
+        <tr><td>Chinchilla</td><td>0.339</td><td>0.285</td><td>0.457</td><td>0.543</td><td>0.155</td><td>1.190</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption" id="fresh-exponents-caption">Fresh-data scaling exponents. The exponent \(\gamma\) describes how reducible loss decreases with compute, \(a\) and \(b\) describe how optimal model size and training data grow with compute, and \(\rho\) describes how optimal training data grow with model size. Training data are counted in clips for LeVJEPA, visual tokens for Chimera, and text tokens for Chinchilla. For Chimera, model size counts activated parameters.</p>
+
+  <h2 id="pca">Patch Tokens Across Scale</h2>
+  <p>The pretraining loss acts on the <code>[CLS]</code> embedding. To examine the final-layer patch tokens, we map their first three principal components to RGB and align the components across encoder sizes.</p>
+  <div class="pca-explorer" id="pcaDemo">
+    <div class="pca-grid">
+      <div>
+        <p class="pca-label" id="pcaImgLabel">Image</p>
+        <div class="thumbs" id="pcaImg" role="group" aria-labelledby="pcaImgLabel"></div>
+        <p class="pca-label" id="pcaModeLabel">Patch grid</p>
+        <div class="pca-seg" id="pcaMode" role="group" aria-labelledby="pcaModeLabel">
+          <button type="button" class="is-active" data-v="dense">56&times;56</button>
+          <button type="button" data-v="single">14&times;14</button>
+        </div>
+      </div>
+      <div class="pca-stage" id="pcaStage" role="slider" tabindex="0" aria-label="Reveal the PCA map over the image" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <img id="pcaInput" alt="" width="640" height="640">
+        <div class="pca-map" id="pcaMap"></div>
+        <div class="pca-handle"></div>
+        <span class="pca-tag l">Image</span><span class="pca-tag r" id="pcaTag">ViT-L</span>
+      </div>
+    </div>
+    <div class="pca-strip" id="pcaStrip" role="group" aria-label="Encoder"></div>
+  </div>
+  <p class="caption"><b>Patch-token PCA.</b> We repeat each image as a 16-frame clip at \(224\times224\) and read out the last frame&rsquo;s patch tokens. For the \(56\times56\) maps, we upsample the image to \(896\times896\) and encode overlapping \(224\times224\) windows in the same way, averaging each patch over the windows that contain it. Their components are fitted to tokens averaged over \(3\times3\) patches, and each cell shows its own token.</p>
+  <p>Starting at <span class="nowrap">ViT-S</span>, the maps separate the main subject from the background, with little visual change beyond <span class="nowrap">ViT-L</span>. Spatial coherence increases with encoder size, and linear CKA between adjacent encoders levels off near 0.89.</p>
+  <figure class="full" id="pca-k400">
+    <div class="pca-charts">
+      <div class="pca-chart">
+        <p class="pca-chart-title">Spatial coherence of patch tokens</p>
+        <svg id="pcaChartA" viewBox="0 0 400 230" role="img" aria-label="Spatial coherence of patch tokens against encoder size, from ViT-T to ViT-G."></svg>
+      </div>
+      <div class="pca-chart">
+        <p class="pca-chart-title">Similarity to the next larger encoder</p>
+        <svg id="pcaChartB" viewBox="0 0 400 230" role="img" aria-label="Linear CKA between the patch tokens of neighboring encoders, from ViT-T and ViT-S to ViT-H and ViT-G."></svg>
+      </div>
+    </div>
+    <details class="pca-table"><summary>Show the numbers</summary><div class="table-wrap"><table id="pcaTable"></table></div></details>
+    <figcaption>(a) Mean cosine similarity of neighboring patch tokens minus the mean over all pairs. (b) Linear CKA between adjacent encoder sizes. Means and standard errors over 95 Kinetics-400 validation clips, using the last frame at \(224\times224\).</figcaption>
+  </figure>
+
+  <!-- ===================== CITATION ===================== -->
+  <h2 id="citation">BibTeX</h2>
+  <!-- TODO: replace with the arXiv entry once posted. -->
+  <div class="bibtex">
+    <button class="copy" type="button" data-copy="#bibtex">Copy</button>
+<pre id="bibtex">@misc{liu2026scaling,
+  title   = {{Scaling Laws for End-to-End LeVJEPA Pretraining: Compute- and Data-Efficient Representation Learning}},
+  author  = {Liu, Andy Zeyi and Sun, Haoran and Devre, Yagiz and Kuhn, Lukas and
+             Li, Michael and Maes, Lucas and Baker, Lucas and Balestriero, Randall and
+             Sous, John},
+  year    = {2026}
+}</pre>
+  </div>
+
+  <footer class="full">
+    <h3>Acknowledgments</h3>
+    <p>This work was supported in part by a gift from Jump Trading (A. Z. L., H. S., Y. D., M. L., and J. S.), co-funded by the European Union (ERC, TAIPO, 101088594, to Florian Buettner in support of L. K.), and supported by resources provided by Advanced Micro Devices, Inc. (AMD) (A. Z. L., H. S., Y. D., M. L., and J. S.). Views and opinions expressed are those of the authors only and do not necessarily reflect those of the European Union or the European Research Council. Neither the European Union nor the granting authority can be held responsible for them.</p>
+    <div class="acknowledgment-logos">
+      <img class="jump-logo" src="static/sponsors/jump-trading.webp" width="366" height="160" alt="Jump Trading">
+      <img class="amd-logo" src="static/sponsors/amd.png" width="280" height="66" alt="AMD">
+    </div>
+    <p><a href="static/media-credits.html" target="_blank" rel="noopener">Media credits</a></p>
+  </footer>
+
+</article>
+</body>
+</html>
